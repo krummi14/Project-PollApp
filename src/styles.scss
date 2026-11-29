@@ -13,10 +13,22 @@ app-root {
     min-width: 0;
 }
 
+html.dialog_open,
+body.dialog_open {
+    overflow: hidden;
+}
+
 body.home_page {
     background-color: base.$primary-purple;
 }
 
 body.single_survey_page {
     background-color: rgba(255, 255, 255, 1);
+}
+
+/* Red placeholder text for required fields that were left empty. */
+.required_input::placeholder {
+    color: red;
+    font-size: 16px;
+    opacity: 1;
 }

@@ -1,5 +1,14 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, FormArray, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { Button } from '../../shared/button/button';
 import { AddNewQuestion, QuestionForm } from '../../create-new-survey-template/add-new-question/add-new-question';
 import { DeleteButton } from '../../shared/delete-button/delete-button';
@@ -9,6 +18,48 @@ import { Surveytemplate } from '../../shared/templates/surveytemplate';
 import { SURVEY_CATEGORIES } from '../../shared/utils/survey-categories';
 import { Router } from '@angular/router';
 import { Dialog } from '../../shared/services/dialog';
+import {
+  createAnswerControl,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_QUESTION_LENGTH,
+  MAX_SURVEY_NAME_LENGTH,
+} from '../../shared/utils/survey-field-limits';
+import { trimmedRequired } from '../../shared/utils/trimmed-required';
+
+/**
+ * Formats a date as `YYYY-MM-DD` in local time, as expected by `<input type="date">`.
+ *
+ * @remarks
+ * Uses local date parts instead of `toISOString()` to avoid a shift
+ * to the previous day caused by the UTC conversion.
+ *
+ * @param date - The date to format
+ * @returns The date as a `YYYY-MM-DD` string
+ */
+function toDateInputValue(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Creates a validator that rejects dates before the given minimum date.
+ *
+ * @remarks
+ * Empty values are considered valid, because the end date is optional.
+ * `YYYY-MM-DD` strings can be compared lexicographically.
+ *
+ * @param minimumDate - Earliest allowed date as `YYYY-MM-DD`
+ * @returns A validator returning `{ pastDate: true }` for dates in the past
+ */
+function notInPastValidator(minimumDate: string): ValidatorFn {
+  return (control: AbstractControl<string | null>): ValidationErrors | null => {
+    const value = control.value;
+    return value && value < minimumDate ? { pastDate: true } : null;
+  };
+}
+
 /**
  * Form for creating and publishing a new survey.
  *
@@ -29,13 +80,21 @@ export class SurveyForm implements OnDestroy {
   readonly categories = SURVEY_CATEGORIES;
   /** Whether the "Survey published" confirmation is visible. */
   readonly publishedConfirmationIsVisible = signal(false);
+  /** Whether the survey is currently being published; prevents duplicate submissions. */
+  readonly isPublishing = signal(false);
+  /** Today's date as `YYYY-MM-DD`; earliest selectable end date. */
+  readonly minimumEndDate = toDateInputValue(new Date());
+  /** Maximum number of characters of the survey name. */
+  readonly maxSurveyNameLength = MAX_SURVEY_NAME_LENGTH;
+  /** Maximum number of characters of the description. */
+  readonly maxDescriptionLength = MAX_DESCRIPTION_LENGTH;
 
   /** Reactive form containing all fields of the new survey. */
   surveyForm = new FormGroup({
-    name: new FormControl(''),
-    date: new FormControl(new Date(2026, 10, 25)),
+    name: new FormControl('', [trimmedRequired, Validators.maxLength(MAX_SURVEY_NAME_LENGTH)]),
+    date: new FormControl('', notInPastValidator(this.minimumEndDate)),
     category: new FormControl('', Validators.required),
-    description: new FormControl(''),
+    description: new FormControl('', Validators.maxLength(MAX_DESCRIPTION_LENGTH)),
     question: new FormArray([this.createQuestionForm()]),
   });
 
@@ -52,6 +111,7 @@ export class SurveyForm implements OnDestroy {
    * Validates the form and publishes the survey to the database.
    *
    * @remarks
+   * If a publish request is already running, the call is ignored.
    * If the form is invalid, all fields are marked as touched and nothing is saved.
    * After saving successfully, a confirmation is shown and the form
    * (except the category) is reset.
@@ -60,15 +120,19 @@ export class SurveyForm implements OnDestroy {
    * @returns A promise that resolves once the operation has completed
    */
   async onSubmit() {
+    if (this.isPublishing()) {
+      return;
+    }
     if (!this.surveyForm.valid) {
       this.surveyForm.markAllAsTouched();
       return;
     }
+    this.isPublishing.set(true);
     try {
       const value = this.surveyForm.getRawValue();
       const surveyData = new Surveytemplate({
         name: value.name ?? '',
-        date: value.date ? new Date(value.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+        date: this.getEndDate(value.date),
         category: value.category ?? '',
         description: value.description ?? '',
         questions: value.question.map((question) => ({
@@ -89,6 +153,11 @@ export class SurveyForm implements OnDestroy {
       }, 3_000);
     } catch (error) {
       console.error('Error while publishing survey:', error);
+    } finally {
+      // Stay locked after success until the dialog closes; unlock on failure so the user can retry.
+      if (!this.publishedConfirmationIsVisible()) {
+        this.isPublishing.set(false);
+      }
     }
   }
 
@@ -99,9 +168,35 @@ export class SurveyForm implements OnDestroy {
     }
   }
 
+  /**
+   * Returns the selected end date or one calendar year from today when none is set.
+   *
+   * @param date - The selected date as `YYYY-MM-DD`, or empty
+   * @returns The end date as `YYYY-MM-DD`
+   */
+  private getEndDate(date: string | null): string {
+    if (date) {
+      return date;
+    }
+    const endDate = new Date();
+    endDate.setFullYear(endDate.getFullYear() + 1);
+    return toDateInputValue(endDate);
+  }
+
   /** Adds a new, empty question to the form. */
   addQuestion() {
     this.questions.push(this.createQuestionForm());
+  }
+
+  /**
+   * Removes the question at the given index, keeping at least one question.
+   *
+   * @param index - Index of the question to remove
+   */
+  removeQuestion(index: number) {
+    if (this.questions.length > 1) {
+      this.questions.removeAt(index);
+    }
   }
 
   /**
@@ -111,19 +206,16 @@ export class SurveyForm implements OnDestroy {
    */
   private createQuestionForm(): QuestionForm {
     return new FormGroup({
-      question: new FormControl(''),
+      question: new FormControl('', [trimmedRequired, Validators.maxLength(MAX_QUESTION_LENGTH)]),
       multipleChoice: new FormControl(false),
-      answers: new FormArray([
-        new FormControl(''),
-        new FormControl(''),
-      ]),
+      answers: new FormArray([createAnswerControl(), createAnswerControl()]),
     });
   }
 
   /**
    * Resets a single field of the form.
    *
-   * @param field - Name of the field: `'name'`, `'date'` or `'describing'`
+   * @param field - Name of the field: `'name'`, `'date'` or `'description'`
    */
   delete(field: string) {
     switch (field) {
@@ -131,9 +223,9 @@ export class SurveyForm implements OnDestroy {
         this.surveyForm.controls.name.reset('');
         break;
       case 'date':
-        this.surveyForm.controls.date.reset(new Date(2026, 10, 31));
+        this.surveyForm.controls.date.reset('');
         break;
-      case 'describing':
+      case 'description':
         this.surveyForm.controls.description.reset('');
         break;
       default:

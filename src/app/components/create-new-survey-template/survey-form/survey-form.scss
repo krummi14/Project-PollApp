@@ -8,7 +8,6 @@ form {
 
 label {
     display: flex;
-    flex-direction: row;
     align-items: center;
     gap: 4px;
     color: rgba(255, 255, 255, 1);
@@ -19,9 +18,7 @@ label {
     margin-bottom: 4px;
 
     & span {
-        font-size: 18px;
         font-weight: 400;
-        font-family: Mulish;
     }
 }
 
@@ -51,28 +48,42 @@ fieldset {
     }
 }
 
-.optional {
-    font-weight: 400;
-    font-size: 18px;
-}
-
-input {
-    height: 40px;
+input,
+textarea {
     border-radius: 5px 20px 5px 5px;
     padding: 0 8px;
     font-size: 20px;
 }
 
+input {
+    height: 40px;
+}
+
+textarea {
+    height: 104px;
+}
+
 .input_field_with_delete_button {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
     width: 100%;
     align-items: center;
-    gap: 8px;
 
     input,
     textarea {
-        flex: 1;
+        grid-column: 1;
+        grid-row: 2;
         min-width: 0;
+    }
+
+    app-delete-button {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .delete_button_in_label {
+        display: none;
     }
 }
 
@@ -81,14 +92,36 @@ input {
     font-size: 14px;
     color: red;
     margin: 4px 0 0;
-
+    overflow: hidden;
+    animation: reveal-validation-message 180ms ease-out;
 }
 
-textarea {
-    height: 104px;
-    border-radius: 5px 20px 5px 5px;
-    padding: 0 8px;
-    font-size: 20px;
+@keyframes reveal-validation-message {
+    from {
+        max-height: 0;
+        margin-top: 0;
+        opacity: 0;
+    }
+
+    to {
+        max-height: 56px;
+        margin-top: 4px;
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .validation_message {
+        animation: none;
+    }
+}
+
+.choose_category option {
+    font-family: 'Mulish', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    background-color: white;
+    color: black;
 }
 
 .publish_button {
@@ -128,12 +161,11 @@ textarea {
 }
 
 .category_dropdown {
+    position: relative;
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: center;
     width: 100%;
-    flex: 1;
 }
 
 .date_and_category {
@@ -165,17 +197,15 @@ textarea {
         padding: 4px 6px;
     }
 
+    & select.required_select {
+        color: red;
+    }
+
     & select:hover,
     select:focus-visible {
         background-color: #5b4e60;
         outline: none;
     }
-}
-
-.category_dropdown {
-    position: relative;
-    flex: 1;
-    min-width: 0;
 }
 
 .category_arrow {
@@ -215,7 +245,7 @@ textarea {
 
 @media (max-width: 1100px) {
     fieldset {
-        padding: 10px;
+        padding: 40px 10px;
     }
 
     .fieldset_header {
@@ -237,5 +267,33 @@ textarea {
 
     .add_question {
         grid-template-columns: none;
+    }
+}
+
+@media (max-width: 650px) {
+    .publish_button {
+        justify-content: center;
+    }
+
+    .input_field_with_delete_button {
+        display: block;
+
+        label {
+            justify-content: space-between;
+        }
+
+        input,
+        textarea {
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .delete_button_in_label {
+            display: block;
+        }
+
+        .delete_button_next_to_input {
+            display: none;
+        }
     }
 }

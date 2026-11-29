@@ -13,4 +13,6 @@ export class Button {
   readonly icon = input<'plus' | 'check'>('plus');
   /** HTML type of the button. */
   readonly type = input<'button' | 'submit'>('button');
+  /** Whether the button is disabled, e.g. while a request is running. */
+  readonly disabled = input(false);
 }

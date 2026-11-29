@@ -2,33 +2,50 @@
     <fieldset>
         <header class="fieldset_header">
             <section class="fieldset_header_left_part">
-                <label for="name">Survey Name</label>
                 <div class="input_field_with_delete_button">
-                    <input id="name" formControlName="name" type="text" required />
-                    <app-delete-button (click)="delete('name')" />
+                    <label for="name" aria-label="Survey Name">
+                        Survey Name
+                        <app-delete-button class="delete_button_in_label" ariaLabel="Delete survey name"
+                            (click)="delete('name')" />
+                    </label>
+                    <app-delete-button class="delete_button_next_to_input" ariaLabel="Delete survey name"
+                        (click)="delete('name')" />
+                    <input id="name" formControlName="name" type="text" [maxlength]="maxSurveyNameLength" required
+                        [class.required_input]="surveyForm.controls.name.invalid && surveyForm.controls.name.touched"
+                        [placeholder]="surveyForm.controls.name.invalid && surveyForm.controls.name.touched ? 'This field is required.' : ''"
+                        [attr.aria-invalid]="surveyForm.controls.name.invalid && surveyForm.controls.name.touched" />
                 </div>
-                @if (surveyForm.controls.name.invalid && surveyForm.controls.name.touched) {
-                <p class="validation_message" role="alert">This field is required.</p>
+                @if (surveyForm.controls.name.value?.length === maxSurveyNameLength) {
+                <p class="validation_message">Maximum of {{ maxSurveyNameLength }} characters reached.</p>
                 }
                 <div class="date_and_category">
                     <div>
-                        <label for="date">Set end date <span>(optional)</span></label>
                         <div class="input_field_with_delete_button">
-                            <input id="date" formControlName="date" type="date">
-                            <app-delete-button (click)="delete('date')" />
+                            <label for="date" aria-label="Set end date optional">
+                                <div>Set end date <span>(optional)</span></div>
+                                <app-delete-button class="delete_button_in_label" ariaLabel="Delete end date"
+                                    (click)="delete('date')" />
+                            </label>
+                            <app-delete-button class="delete_button_next_to_input" ariaLabel="Delete end date"
+                                (click)="delete('date')" />
+                            <input id="date" formControlName="date" type="date" [min]="minimumEndDate">
                         </div>
+                        @if (surveyForm.controls.date.hasError('pastDate') && surveyForm.controls.date.touched) {
+                        <p class="validation_message" role="alert">The end date cannot be in the past.</p>
+                        }
                     </div>
                     <div class="category_dropdown">
                         <select class="choose_category" name="choose category" id="chooseCategory"
-                            formControlName="category" required>
-                            <option value="" hidden selected>Choose category</option>
+                            formControlName="category" required
+                            [class.required_select]="surveyForm.controls.category.invalid && surveyForm.controls.category.touched"
+                            [attr.aria-invalid]="surveyForm.controls.category.invalid && surveyForm.controls.category.touched">
+                            <option value="" hidden selected>
+                                {{ surveyForm.controls.category.invalid && surveyForm.controls.category.touched ? 'This field is required.' : 'Choose category' }}
+                            </option>
                             @for (category of categories; track category.value) {
                             <option [value]="category.value">{{ category.label }}</option>
                             }
                         </select>
-                        @if (surveyForm.controls.category.invalid && surveyForm.controls.category.touched) {
-                        <p class="validation_message" role="alert">This field is required.</p>
-                        }
                         <span class="category_arrow"></span>
 
                     </div>
@@ -37,17 +54,26 @@
             </section>
 
             <section class="fieldset_header_right_part">
-                <label for="description">Describing text <span>(optional)</span></label>
                 <div class="input_field_with_delete_button">
-                    <textarea id="description" formControlName="description"></textarea>
-                    <app-delete-button (click)="delete('description')" />
+                    <label for="description" aria-label="Describing text optional">
+                        <div>Describing text <span>(optional)</span></div>
+                        <app-delete-button class="delete_button_in_label" ariaLabel="Delete description"
+                            (click)="delete('description')" />
+                    </label>
+                    <app-delete-button class="delete_button_next_to_input" ariaLabel="Delete description"
+                        (click)="delete('description')" />
+                    <textarea id="description" formControlName="description" [maxlength]="maxDescriptionLength"></textarea>
                 </div>
+                @if (surveyForm.controls.description.value?.length === maxDescriptionLength) {
+                <p class="validation_message">Maximum of {{ maxDescriptionLength }} characters reached.</p>
+                }
             </section>
         </header>
 
         <main class="add_question" id="addQuestion">
-            @for (questionForm of questions.controls; track $index) {
-            <app-add-new-question [questionForm]="questionForm" [questionNumber]="$index + 1"></app-add-new-question>
+            @for (questionForm of questions.controls; track questionForm) {
+            <app-add-new-question [questionForm]="questionForm" [questionNumber]="$index + 1"
+                [canBeRemoved]="questions.length > 1" (removeQuestion)="removeQuestion($index)"></app-add-new-question>
             }
             <div class="add_another_question">
                 <app-second-button type="button" (click)="addQuestion()">
@@ -59,7 +85,7 @@
     </fieldset>
 
     <footer class="publish_button">
-        <app-button type="submit" icon="check">Publish</app-button>
+        <app-button type="submit" icon="check" [disabled]="isPublishing()">Publish</app-button>
         @if (publishedConfirmationIsVisible()) {
         <aside class="published_confirmation" role="status" aria-live="polite">
             Your survey is now published

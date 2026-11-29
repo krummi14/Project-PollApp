@@ -1,14 +1,25 @@
 <section class="question " [formGroup]="questionForm()">
     <div class="question_content">
         <div class="question_header">
-            <label for="question-{{ questionNumber() }}">{{ questionNumber() }}. Question </label>
-            <app-delete-button (click)="delete('question')" />
+            <label for="question-{{ questionNumber() }}" [attr.aria-label]="questionNumber() + '. Question'">
+                {{ questionNumber() }}. Question
+                <app-delete-button class="delete_button_in_label"
+                    [ariaLabel]="questionWillBeRemoved() ? 'Delete question' : 'Delete content'"
+                    (click)="delete('question')" />
+            </label>
         </div>
         <p class="input_with_delete">
-            <input id="question-{{ questionNumber() }}" type="text" formControlName="question" required>
+            <input id="question-{{ questionNumber() }}" type="text" formControlName="question"
+                [maxlength]="maxQuestionLength" required
+                [class.required_input]="questionForm().controls.question.invalid && questionForm().controls.question.touched"
+                [placeholder]="questionForm().controls.question.invalid && questionForm().controls.question.touched ? 'This field is required.' : ''"
+                [attr.aria-invalid]="questionForm().controls.question.invalid && questionForm().controls.question.touched">
+            <app-delete-button class="delete_button_next_to_input"
+                [ariaLabel]="questionWillBeRemoved() ? 'Delete question' : 'Delete content'"
+                (click)="delete('question')" />
         </p>
-        @if (questionForm().controls.question.invalid && questionForm().controls.question.touched) {
-        <p class="validation_message" role="alert">This field is required.</p>
+        @if (questionForm().controls.question.value?.length === maxQuestionLength) {
+        <p class="validation_message">Maximum of {{ maxQuestionLength }} characters reached.</p>
         }
         <div class="answers_multiple_choice">
             <label for="answer">Answers</label>
@@ -18,15 +29,19 @@
             </div>
         </div>
         <div class="question_and_answer" formArrayName="answers">
-            @for (answer of answers.controls; track $index) {
+            @for (answer of answers.controls; track answer) {
             <div class="answer_field">
-                <p class="input_with_delete">{{ getAnswerLabel($index) }}. <input
+                <p class="input_with_delete answer_input_with_delete">{{ getAnswerLabel($index) }}. <input
                         id="answer{{ questionNumber() }}Index{{ $index }}" type="text" [formControlName]="$index"
-                        required>
-                    <app-delete-button (click)="delete('answers', $index)" />
+                        [maxlength]="maxAnswerLength" required
+                        [class.required_input]="answer.invalid && answer.touched"
+                        [placeholder]="answer.invalid && answer.touched ? 'This field is required.' : ''"
+                        [attr.aria-invalid]="answer.invalid && answer.touched">
+                    <app-delete-button [ariaLabel]="answer.value?.trim() ? 'Delete content' : 'Delete answer'"
+                        (click)="delete('answers', $index)" />
                 </p>
-                @if (answer.invalid && answer.touched) {
-                <p class="validation_message" role="alert">This field is required.</p>
+                @if (answer.value?.length === maxAnswerLength) {
+                <p class="validation_message">Maximum of {{ maxAnswerLength }} characters reached.</p>
                 }
             </div>
             }

@@ -12,7 +12,7 @@
         </header>
 
         <section class="content_and_results">
-            <app-content (votePreviewChange)="updateVotePreview($event)"></app-content>
+            <app-content class="vote_content" (votePreviewChange)="updateVotePreview($event)"></app-content>
             <div class="survey_results_panel">
                 <button type="button" class="survey_toggeled_results" [attr.aria-expanded]="surveyResultsAreVisible()"
                     aria-controls="survey-results" (click)="toggleSurveyResultCondition()">
@@ -24,8 +24,7 @@
                         [class.survey_results_toggle_icon--rotated]="surveyResultsAreVisible()"
                         src="assets/icons/arrow_drop_up_mobile.svg" alt="">
                 </button>
-                <app-results id="survey-results"
-                    [votePreview]="votePreview()"
+                <app-results id="survey-results" [votePreview]="votePreview()"
                     [class.survey_results--hidden]="!surveyResultsAreVisible()"></app-results>
             </div>
         </section>

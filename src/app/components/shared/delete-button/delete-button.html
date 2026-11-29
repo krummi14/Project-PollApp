@@ -1,1 +1,2 @@
-<button type="button" class="rubbish_icon"></button>
+<button type="button" class="rubbish_icon" [attr.aria-label]="ariaLabel()"
+    [attr.title]="tooltip() ?? ariaLabel()"></button>

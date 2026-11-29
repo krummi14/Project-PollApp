@@ -36,8 +36,8 @@ export class Content {
   readonly getAnswerLabel = getAnswerLabelIndex;
   /** Checks whether a survey is still available. */
   readonly isSurveyAvailable = isSurveyAvailable;
-  /** Whether the survey has already been submitted. */
-  readonly isSurveyCompleted = signal(false);
+  /** Whether the survey has already been submitted (in this session or earlier on this device). */
+  readonly isSurveyCompleted = signal(this.hasAlreadyRespondedToSurvey());
 
   /** Emits the current (unsaved) answer selection for the live results preview. */
   readonly votePreviewChange = output<Record<string, boolean>>();
@@ -90,6 +90,7 @@ export class Content {
       survey.id,
       surveyResponse
     );
+    localStorage.setItem(this.getSurveyResponseStorageKey(survey.id), 'true');
     this.surveyResponseForm.disable();
     this.isSurveyCompleted.set(true);
     this.votePreviewChange.emit({});
@@ -126,5 +127,24 @@ export class Content {
    */
   getControlName(questionIndex: number, answerIndex: number): string {
     return SurveyResponseTemplate.getControlName(questionIndex, answerIndex);
+  }
+
+  /**
+   * Checks whether the user has already responded to this survey on this device.
+   *
+   * @returns `true` if a response for this survey is stored in local storage
+   */
+  private hasAlreadyRespondedToSurvey(): boolean {
+    return localStorage.getItem(this.getSurveyResponseStorageKey(this.surveyId)) === 'true';
+  }
+
+  /**
+   * Builds the local storage key that marks a survey as answered.
+   *
+   * @param surveyId - ID of the survey
+   * @returns The storage key, e.g. `pollapp.survey.42.responded`
+   */
+  private getSurveyResponseStorageKey(surveyId: number): string {
+    return `pollapp.survey.${surveyId}.responded`;
   }
 }

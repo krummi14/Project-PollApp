@@ -55,7 +55,13 @@
         overflow-x: auto;
     }
 
-    .list_of_ending_surveys>survey_card {
+    .list_of_ending_surveys>app-ending-survey {
         flex: 0 0 310px;
+    }
+}
+
+@media (max-width: 420px) {
+    .list_of_ending_surveys>app-ending-survey {
+        flex-basis: 250px;
     }
 }

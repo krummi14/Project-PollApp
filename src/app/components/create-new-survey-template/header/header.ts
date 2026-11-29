@@ -1,10 +1,9 @@
 import { Component, output } from '@angular/core';
-import { SecondButton } from '../../shared/second-button/second-button';
 
 /** Header of the "Create new survey" dialog with a close button. */
 @Component({
   selector: 'app-header',
-  imports: [SecondButton],
+  imports: [],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })

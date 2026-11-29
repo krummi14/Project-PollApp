@@ -44,3 +44,20 @@ button:hover #checkNewSurveyImg {
     visibility: visible;
     transition-delay: 0s;
 }
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+button:disabled:hover {
+    gap: 0px;
+    background-color: rgba(255, 207, 161, 1);
+}
+
+button:disabled:hover #addNewSurveyImg,
+button:disabled:hover #checkNewSurveyImg {
+    width: 0;
+    height: 0;
+    opacity: 0;
+    visibility: hidden;
+}

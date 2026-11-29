@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 /** Reusable button for deleting or resetting inputs. */
 @Component({
@@ -7,4 +7,9 @@ import { Component } from '@angular/core';
   templateUrl: './delete-button.html',
   styleUrl: './delete-button.scss',
 })
-export class DeleteButton {}
+export class DeleteButton {
+  /** Accessible name announced by screen readers. */
+  readonly ariaLabel = input('Delete content');
+  /** Optional tooltip shown on hover; falls back to the accessible name. */
+  readonly tooltip = input<string>();
+}

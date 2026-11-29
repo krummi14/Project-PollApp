@@ -2,7 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: 40px;
-    width: min(700px, 100%);
+    width: 100%;
     box-sizing: border-box;
     border-top-right-radius: 160px;
     background-color: rgba(142, 112, 153, 0.1);
@@ -22,8 +22,8 @@
             font-size: 12px;
             font-weight: 600;
             border-radius: 8px;
-            padding: 8px 12px;
-            margin-right: 30px;
+            padding: 6px 12px;
+            margin-right: 20px;
 
             &:hover {
                 background: rgba(255, 183, 112, 1);
@@ -87,6 +87,16 @@
         --hover-background-color: rgba(255, 199, 161, 1);
         grid-column: 1 / -1;
         justify-self: end;
+    }
+
+    &_already_responded_hint {
+        grid-column: 1 / -1;
+        justify-self: end;
+        margin: 0;
+        color: rgba(114, 82, 74, 1);
+        font-family: Mulish;
+        font-size: 14px;
+        font-weight: 600;
     }
 }
 
@@ -183,6 +193,14 @@
             flex-direction: column;
             align-items: flex-start;
             gap: 8px;
+        }
+    }
+}
+
+@media (max-width: 350px) {
+    .content {
+        & h3 {
+            font-size: 42px;
         }
     }
 }

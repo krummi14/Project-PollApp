@@ -5,11 +5,14 @@ import { Survey } from '../../../shared/interfaces/survey';
 import { surveyEndsIn } from '../../../shared/utils/ends-in-days';
 import { loadSurveysEndingSoon } from '../../../shared/utils/surveys-ending-soon';
 import { RouterLink } from '@angular/router';
+import { TruncatePipe } from '../../../shared/pipes/truncate-pipe';
+import { CapitalizePipe } from '../../../shared/pipes/capitalize-pipe';
+import { AndToCharPipePipe } from '../../../shared/pipes/and-to-char-pipe-pipe';
 
 /** Shows the surveys that end next. */
 @Component({
   selector: 'app-are-ending-soon',
-  imports: [EndingSurvey, RouterLink],
+  imports: [EndingSurvey, RouterLink, TruncatePipe, CapitalizePipe, AndToCharPipePipe],
   templateUrl: './are-ending-soon.html',
   styleUrl: './are-ending-soon.scss',
 })

@@ -7,11 +7,14 @@ import { surveyEndsIn, isSurveyAvailable } from '../../../shared/utils/ends-in-d
 import { RouterLink } from '@angular/router';
 import { SelectorButton } from './selector-button/selector-button';
 import { DatePipe } from '@angular/common';
+import { TruncatePipe } from '../../../shared/pipes/truncate-pipe';
+import { CapitalizePipe } from '../../../shared/pipes/capitalize-pipe';
+import { AndToCharPipePipe } from '../../../shared/pipes/and-to-char-pipe-pipe';
 
 /** Overview of all surveys with filters for category and status (active/past). */
 @Component({
   selector: 'app-overview',
-  imports: [DropdownMenu, Card, RouterLink, SelectorButton, DatePipe],
+  imports: [DropdownMenu, Card, RouterLink, SelectorButton, DatePipe, TruncatePipe, CapitalizePipe, AndToCharPipePipe],
   templateUrl: './overview.html',
   styleUrl: './overview.scss',
 })
@@ -29,6 +32,8 @@ export class Overview implements OnInit {
   readonly selectedCategory = signal('allSurveys');
   /** Currently selected survey status. */
   readonly selectedSurveyStatus = signal<'active' | 'past'>('active');
+  /** Whether the surveys are still being loaded. */
+  readonly isLoading = signal(true);
   /** Surveys filtered by status and category for display. */
   readonly displayedSurveys = computed(() => {
 
@@ -42,9 +47,13 @@ export class Overview implements OnInit {
     );
   });
 
-  /** Loads all surveys on initialization. */
+  /** Loads all surveys on initialization and ends the loading state afterwards. */
   async ngOnInit() {
-    await this.surveyService.getAllSurveys();
+    try {
+      await this.surveyService.getAllSurveys();
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 
   /**

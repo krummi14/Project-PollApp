@@ -3,10 +3,9 @@
         <span class="draft_badge">Draft</span>
         <h3>Create new survey</h3>
     </div>
-    <div class="close_button">
-        <app-second-button (click)="close.emit()">
-            <span class="close_button_context">Cancel</span>
-            <img src="assets/icons/close.svg" width="14px" height="14px" alt="Close Icon">
-        </app-second-button>
-    </div>
+    <button type="button" class="close_button" aria-label="Cancel survey creation" (click)="close.emit()">
+        <span class="close_button_context">Cancel</span>
+        <img src="assets/icons/close.svg" width="14px" height="14px" alt="Close Icon">
+    </button>
+
 </header>

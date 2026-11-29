@@ -9,11 +9,16 @@
         <app-dropdown-menu (categorySelected)="selectCategory($event)"></app-dropdown-menu>
     </div>
     <div class="survey_list" id="surveyList">
+        @if (isLoading()) {
+        <p class="survey_list_message" role="status">Loading surveys...</p>
+        } @else if (displayedSurveys().length === 0) {
+        <p class="survey_list_message" role="status">No surveys found in this category.</p>
+        } @else {
         @for (survey of displayedSurveys(); track survey.id) {
         <app-card class="survey_card" [routerLink]="['/showSingleSurvey', survey.id]">
             <div>
-                <p class="survey_card_category"> {{ survey.category }} </p>
-                <h5 class="survey_card_title"> {{ survey.name }} </h5>
+                <p class="survey_card_category"> {{ survey.category | andToCharPipe | capitalize }} </p>
+                <h5 class="survey_card_title"> {{ survey.name | truncate: 30 }} </h5>
             </div>
             @if (isSurveyAvailabel(survey.date)) {
             <p class="survey_card_ends_in">Ends in {{ surveyEndsIn(survey.date) }} days</p>
@@ -21,6 +26,7 @@
             <p class="survey_card_ends_in">Ended on {{ survey.date | date:'mediumDate' }}</p>
             }
         </app-card>
+        }
         }
     </div>
 </section>

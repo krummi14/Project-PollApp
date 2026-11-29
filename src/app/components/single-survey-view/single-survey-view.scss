@@ -26,11 +26,25 @@
 .content_and_results {
     display: flex;
     align-items: flex-end;
+    justify-content: space-between;
     gap: 42px;
+
+    >app-content {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+.survey_results_panel {
+    width: 250px;
 }
 
 .survey_toggeled_results {
     display: none;
+}
+
+.vote_content {
+    width: 100%;
 }
 
 @media (max-width: 1200px) {

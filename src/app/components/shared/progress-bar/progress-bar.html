@@ -1,3 +1,5 @@
-<progress class="progress_bar" [value]="value()" [max]="max()">
-    <ng-content></ng-content>
-</progress>
+<div class="progress_bar" role="progressbar" aria-valuemin="0" [attr.aria-valuenow]="value()"
+    [attr.aria-valuemax]="max()">
+    <div class="progress_bar_value" [style.width.%]="percentage()"></div>
+    <span class="visually_hidden"><ng-content></ng-content></span>
+</div>
