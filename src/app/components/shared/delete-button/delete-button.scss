@@ -1,3 +1,10 @@
+/* Block-level flex box so the icon aligns exactly without inline baseline gaps. */
+:host {
+    display: inline-flex;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
 .rubbish_icon {
     display: grid;
     place-items: center;
@@ -9,11 +16,27 @@
     cursor: pointer;
 }
 
-.rubbish_icon::before {
+/*
+ * Both icon variants are rendered on top of each other from the start, so the
+ * browser loads both images immediately. On hover only the opacity is switched,
+ * which prevents the icon from briefly disappearing while the hover image loads.
+ */
+.rubbish_icon::before,
+.rubbish_icon::after {
     content: "";
+    grid-area: 1 / 1;
     width: 18px;
     height: 20px;
-    background: url("../../../../../public/assets/icons/rubbish_white.svg") center / contain no-repeat;
+    background: center / contain no-repeat;
+}
+
+.rubbish_icon::before {
+    background-image: url("../../../../../public/assets/icons/rubbish_white.svg");
+}
+
+.rubbish_icon::after {
+    background-image: url("../../../../../public/assets/icons/rubbish_black.svg");
+    opacity: 0;
 }
 
 .rubbish_icon:hover,
@@ -24,5 +47,10 @@
 
 .rubbish_icon:hover::before,
 .rubbish_icon:focus-visible::before {
-    background-image: url("../../../../../public/assets/icons/rubbish_black.svg");
+    opacity: 0;
+}
+
+.rubbish_icon:hover::after,
+.rubbish_icon:focus-visible::after {
+    opacity: 1;
 }

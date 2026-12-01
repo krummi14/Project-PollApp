@@ -12,15 +12,19 @@
             <input id="question-{{ questionNumber() }}" type="text" formControlName="question"
                 [maxlength]="maxQuestionLength" required
                 [class.required_input]="questionForm().controls.question.invalid && questionForm().controls.question.touched"
-                [placeholder]="questionForm().controls.question.invalid && questionForm().controls.question.touched ? 'This field is required.' : ''"
+                [placeholder]="questionForm().controls.question.invalid && questionForm().controls.question.touched ? 'This field is required.' : 'e.g. What is your favorite season?'"
                 [attr.aria-invalid]="questionForm().controls.question.invalid && questionForm().controls.question.touched">
             <app-delete-button class="delete_button_next_to_input"
                 [ariaLabel]="questionWillBeRemoved() ? 'Delete question' : 'Delete content'"
                 (click)="delete('question')" />
         </p>
-        @if (questionForm().controls.question.value?.length === maxQuestionLength) {
-        <p class="validation_message">Maximum of {{ maxQuestionLength }} characters reached.</p>
-        }
+        <p class="validation_message" role="alert">
+            @if (questionForm().controls.question.touched && isWhitespaceOnly(questionForm().controls.question)) {
+            Spaces only are not allowed.
+            } @else if (questionForm().controls.question.value?.length === maxQuestionLength) {
+            Maximum of {{ maxQuestionLength }} characters reached.
+            }
+        </p>
         <div class="answers_multiple_choice">
             <label for="answer">Answers</label>
             <div class="multiple_choice_button">
@@ -33,19 +37,27 @@
             <div class="answer_field">
                 <p class="input_with_delete answer_input_with_delete">{{ getAnswerLabel($index) }}. <input
                         id="answer{{ questionNumber() }}Index{{ $index }}" type="text" [formControlName]="$index"
-                        [maxlength]="maxAnswerLength" required
-                        [class.required_input]="answer.invalid && answer.touched"
-                        [placeholder]="answer.invalid && answer.touched ? 'This field is required.' : ''"
+                        [maxlength]="maxAnswerLength" required [class.required_input]="answer.invalid && answer.touched"
+                        [placeholder]="answer.invalid && answer.touched ? 'This field is required.' : getAnswerPlaceholder($index)"
                         [attr.aria-invalid]="answer.invalid && answer.touched">
                     <app-delete-button [ariaLabel]="answer.value?.trim() ? 'Delete content' : 'Delete answer'"
                         (click)="delete('answers', $index)" />
                 </p>
-                @if (answer.value?.length === maxAnswerLength) {
-                <p class="validation_message">Maximum of {{ maxAnswerLength }} characters reached.</p>
-                }
+                <p class="validation_message" role="alert">
+                    @if (answer.touched && isWhitespaceOnly(answer)) {
+                    Spaces only are not allowed.
+                    } @else if (answer.value?.length === maxAnswerLength) {
+                    Maximum of {{ maxAnswerLength }} characters reached.
+                    }
+                </p>
             </div>
             }
         </div>
+        <p class="validation_message" role="alert">
+            @if (answers.hasError('minAnswers')) {
+            Please add at least {{ minAnswers }} answers.
+            }
+        </p>
         <app-add-new-answer-button (add)=" addAnswer()"></app-add-new-answer-button>
     </div>
 </section>

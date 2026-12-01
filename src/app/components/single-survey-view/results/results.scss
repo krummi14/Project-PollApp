@@ -1,3 +1,10 @@
+:host {
+    display: block;
+    min-width: 0;
+    /* Inherited by all texts: long words wrap instead of overflowing the panel. */
+    overflow-wrap: anywhere;
+}
+
 h6 span {
     color: rgba(255, 183, 112, 1);
 }
@@ -26,6 +33,7 @@ h6 {
     margin-bottom: 8px;
 
     &_label {
+        flex-shrink: 0;
         font-size: 14px;
         font-family: Mulish;
         font-weight: 700;
@@ -36,6 +44,8 @@ h6 {
     }
 
     &_percentage {
+        flex-shrink: 0;
+        white-space: nowrap;
         font-size: 14px;
         font-family: Mulish;
         font-weight: 800;

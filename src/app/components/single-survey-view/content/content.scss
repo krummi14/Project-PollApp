@@ -3,6 +3,9 @@
     flex-direction: column;
     gap: 40px;
     width: 100%;
+    min-width: 0;
+    /* Inherited by all texts: long words wrap instead of overflowing their container. */
+    overflow-wrap: anywhere;
     box-sizing: border-box;
     border-top-right-radius: 160px;
     background-color: rgba(142, 112, 153, 0.1);
@@ -47,11 +50,14 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 16px;
 
         & p {
+            min-width: 0;
             font-size: 14px;
             font-family: Mulish;
             font-weight: 500;
+            color: rgba(53, 39, 58, 1);
         }
     }
 
@@ -59,6 +65,7 @@
         font-size: 16px;
         font-family: Mulish;
         font-weight: 500;
+        color: rgba(53, 39, 58, 1)
     }
 
     &_form {
@@ -71,6 +78,7 @@
         display: grid;
         align-content: start;
         gap: 8px;
+        min-width: 0;
     }
 
     &_multiple_choice_hint {
@@ -108,8 +116,9 @@
 
     & p {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         gap: 4px;
+        min-width: 0;
     }
 
     & input[type="checkbox"] {
@@ -156,15 +165,18 @@
     }
 
     &_label {
+        flex-shrink: 0;
         font-size: 16px;
         font-family: Mulish;
         font-weight: 700;
     }
 
     &_answer {
+        min-width: 0;
         font-size: 16px;
         font-family: Mulish;
         font-weight: 400;
+        color: rgba(53, 39, 58, 1);
     }
 }
 

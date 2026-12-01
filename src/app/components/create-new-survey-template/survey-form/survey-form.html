@@ -12,12 +12,16 @@
                         (click)="delete('name')" />
                     <input id="name" formControlName="name" type="text" [maxlength]="maxSurveyNameLength" required
                         [class.required_input]="surveyForm.controls.name.invalid && surveyForm.controls.name.touched"
-                        [placeholder]="surveyForm.controls.name.invalid && surveyForm.controls.name.touched ? 'This field is required.' : ''"
+                        [placeholder]="surveyForm.controls.name.invalid && surveyForm.controls.name.touched ? 'This field is required.' : 'e.g. Favorite seasons'"
                         [attr.aria-invalid]="surveyForm.controls.name.invalid && surveyForm.controls.name.touched" />
                 </div>
-                @if (surveyForm.controls.name.value?.length === maxSurveyNameLength) {
-                <p class="validation_message">Maximum of {{ maxSurveyNameLength }} characters reached.</p>
-                }
+                <p class="validation_message" role="alert">
+                    @if (surveyForm.controls.name.touched && isWhitespaceOnly(surveyForm.controls.name)) {
+                    Spaces only are not allowed.
+                    } @else if (surveyForm.controls.name.value?.length === maxSurveyNameLength) {
+                    Maximum of {{ maxSurveyNameLength }} characters reached.
+                    }
+                </p>
                 <div class="date_and_category">
                     <div>
                         <div class="input_field_with_delete_button">
@@ -30,9 +34,11 @@
                                 (click)="delete('date')" />
                             <input id="date" formControlName="date" type="date" [min]="minimumEndDate">
                         </div>
-                        @if (surveyForm.controls.date.hasError('pastDate') && surveyForm.controls.date.touched) {
-                        <p class="validation_message" role="alert">The end date cannot be in the past.</p>
-                        }
+                        <p class="validation_message" role="alert">
+                            @if (surveyForm.controls.date.hasError('pastDate') && surveyForm.controls.date.touched) {
+                            The end date cannot be in the past.
+                            }
+                        </p>
                     </div>
                     <div class="category_dropdown">
                         <select class="choose_category" name="choose category" id="chooseCategory"
@@ -62,11 +68,14 @@
                     </label>
                     <app-delete-button class="delete_button_next_to_input" ariaLabel="Delete description"
                         (click)="delete('description')" />
-                    <textarea id="description" formControlName="description" [maxlength]="maxDescriptionLength"></textarea>
+                    <textarea id="description" formControlName="description"
+                        placeholder="e.g. Tell us which season you like most and why." [maxlength]="maxDescriptionLength"></textarea>
                 </div>
-                @if (surveyForm.controls.description.value?.length === maxDescriptionLength) {
-                <p class="validation_message">Maximum of {{ maxDescriptionLength }} characters reached.</p>
-                }
+                <p class="validation_message" role="alert">
+                    @if (surveyForm.controls.description.value?.length === maxDescriptionLength) {
+                    Maximum of {{ maxDescriptionLength }} characters reached.
+                    }
+                </p>
             </section>
         </header>
 
@@ -86,6 +95,19 @@
 
     <footer class="publish_button">
         <app-button type="submit" icon="check" [disabled]="isPublishing()">Publish</app-button>
+        @if (submitAttempted() && surveyForm.invalid) {
+        <div class="validation_message submit_error" role="alert">
+            <p>Your survey cannot be published yet. Please complete the following fields:</p>
+            <ul>
+                @for (field of getMissingFields(); track field) {
+                <li>{{ field }}</li>
+                }
+            </ul>
+        </div>
+        }
+        @if (publishError()) {
+        <p class="validation_message submit_error" role="alert">{{ publishError() }}</p>
+        }
         @if (publishedConfirmationIsVisible()) {
         <aside class="published_confirmation" role="status" aria-live="polite">
             Your survey is now published

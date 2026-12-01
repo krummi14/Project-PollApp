@@ -3,7 +3,13 @@ import { DeleteButton } from '../../shared/delete-button/delete-button';
 import { ReactiveFormsModule, FormGroup, FormArray, FormControl } from '@angular/forms';
 import { AddNewAnswerButton } from '../add-new-answer-button/add-new-answer-button';
 import { getAnswerLabel as getAnswerLabelIndex } from '../../shared/utils/answer-label';
-import { createAnswerControl, MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from '../../shared/utils/survey-field-limits';
+import {
+  createAnswerControl,
+  MAX_ANSWER_LENGTH,
+  MAX_QUESTION_LENGTH,
+  MIN_ANSWERS,
+} from '../../shared/utils/survey-field-limits';
+import { isWhitespaceOnly } from '../../shared/utils/trimmed-required';
 
 /**
  * Typed form group for a single question of a survey.
@@ -44,6 +50,21 @@ export class AddNewQuestion {
   readonly maxQuestionLength = MAX_QUESTION_LENGTH;
   /** Maximum number of characters of an answer option. */
   readonly maxAnswerLength = MAX_ANSWER_LENGTH;
+  /** Minimum number of answer options per question. */
+  readonly minAnswers = MIN_ANSWERS;
+  /** Whether a control contains only whitespace. */
+  readonly isWhitespaceOnly = isWhitespaceOnly;
+
+  /**
+   * Returns an example answer as placeholder, matching the example question.
+   *
+   * @param index - Zero-based index of the answer
+   * @returns The placeholder text for the answer input
+   */
+  getAnswerPlaceholder(index: number): string {
+    const examples = ['Spring', 'Summer', 'Autumn', 'Winter'];
+    return `e.g. ${examples[index] ?? 'Another answer'}`;
+  }
 
   /** Adds a new, empty, required answer option to the question. */
   addAnswer() {

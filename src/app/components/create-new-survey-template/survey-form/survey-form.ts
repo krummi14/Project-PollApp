@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, signal } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -23,8 +23,11 @@ import {
   MAX_DESCRIPTION_LENGTH,
   MAX_QUESTION_LENGTH,
   MAX_SURVEY_NAME_LENGTH,
+  MIN_ANSWERS,
+  minAnswersValidator,
 } from '../../shared/utils/survey-field-limits';
-import { trimmedRequired } from '../../shared/utils/trimmed-required';
+import { isWhitespaceOnly, trimmedRequired } from '../../shared/utils/trimmed-required';
+import { getAnswerLabel } from '../../shared/utils/answer-label';
 
 /**
  * Formats a date as `YYYY-MM-DD` in local time, as expected by `<input type="date">`.
@@ -88,6 +91,12 @@ export class SurveyForm implements OnDestroy {
   readonly maxSurveyNameLength = MAX_SURVEY_NAME_LENGTH;
   /** Maximum number of characters of the description. */
   readonly maxDescriptionLength = MAX_DESCRIPTION_LENGTH;
+  /** Whether a control contains only whitespace. */
+  readonly isWhitespaceOnly = isWhitespaceOnly;
+  /** Whether the user tried to publish an incomplete form; shows the validation summary. */
+  readonly submitAttempted = signal(false);
+  /** Error message shown when saving the survey failed, or `null`. */
+  readonly publishError = signal<string | null>(null);
 
   /** Reactive form containing all fields of the new survey. */
   surveyForm = new FormGroup({
@@ -104,6 +113,7 @@ export class SurveyForm implements OnDestroy {
   surveyService: SupabaseService = inject(SupabaseService);
   private readonly dialog = inject(Dialog);
   private readonly router = inject(Router);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Timer handle for automatically hiding the publish confirmation. */
   private publishedConfirmationTimeout?: ReturnType<typeof setTimeout>;
 
@@ -112,10 +122,12 @@ export class SurveyForm implements OnDestroy {
    *
    * @remarks
    * If a publish request is already running, the call is ignored.
-   * If the form is invalid, all fields are marked as touched and nothing is saved.
+   * If the form is invalid, all fields are marked as touched, a summary of the
+   * missing required fields is shown, the first invalid field is focused and nothing is saved.
+   * All text values are trimmed before saving.
    * After saving successfully, a confirmation is shown and the form
    * (except the category) is reset.
-   * Errors while saving are logged to the console.
+   * Errors while saving are logged and shown to the user.
    *
    * @returns A promise that resolves once the operation has completed
    */
@@ -123,22 +135,26 @@ export class SurveyForm implements OnDestroy {
     if (this.isPublishing()) {
       return;
     }
-    if (!this.surveyForm.valid) {
+    this.publishError.set(null);
+    if (this.surveyForm.invalid) {
+      this.submitAttempted.set(true);
       this.surveyForm.markAllAsTouched();
+      this.focusFirstInvalidField();
       return;
     }
+    this.submitAttempted.set(false);
     this.isPublishing.set(true);
     try {
       const value = this.surveyForm.getRawValue();
       const surveyData = new Surveytemplate({
-        name: value.name ?? '',
+        name: (value.name ?? '').trim(),
         date: this.getEndDate(value.date),
         category: value.category ?? '',
-        description: value.description ?? '',
+        description: (value.description ?? '').trim(),
         questions: value.question.map((question) => ({
-          question: question.question ?? '',
+          question: (question.question ?? '').trim(),
           multipleChoice: question.multipleChoice ?? false,
-          answers: question.answers.map((answer) => answer ?? ''),
+          answers: question.answers.map((answer) => (answer ?? '').trim()),
         })),
       });
       const createdSurvey = await this.surveyService.createSurvey(surveyData);
@@ -153,12 +169,44 @@ export class SurveyForm implements OnDestroy {
       }, 3_000);
     } catch (error) {
       console.error('Error while publishing survey:', error);
+      this.publishError.set('The survey could not be published. Please try again.');
     } finally {
       // Stay locked after success until the dialog closes; unlock on failure so the user can retry.
       if (!this.publishedConfirmationIsVisible()) {
         this.isPublishing.set(false);
       }
     }
+  }
+
+  /**
+   * Lists the fields that still prevent the survey from being published.
+   *
+   * @returns Human-readable names of all invalid fields, in form order
+   */
+  getMissingFields(): string[] {
+    const { name, date, category } = this.surveyForm.controls;
+    const missing: string[] = [];
+    if (name.invalid) missing.push('Survey name');
+    if (date.invalid) missing.push('End date');
+    if (category.invalid) missing.push('Category');
+    this.questions.controls.forEach((questionForm, questionIndex) => {
+      const number = questionIndex + 1;
+      const { question, answers } = questionForm.controls;
+      if (question.invalid) missing.push(`Question ${number}`);
+      answers.controls.forEach((answer, answerIndex) => {
+        if (answer.invalid) missing.push(`Question ${number}, answer ${getAnswerLabel(answerIndex)}`);
+      });
+      if (answers.hasError('minAnswers')) missing.push(`Question ${number}: at least ${MIN_ANSWERS} answers`);
+    });
+    return missing;
+  }
+
+  /** Moves the keyboard focus to the first invalid input or select of the form. */
+  private focusFirstInvalidField() {
+    const firstInvalid = this.elementRef.nativeElement.querySelector<HTMLElement>(
+      'input.ng-invalid, select.ng-invalid, textarea.ng-invalid',
+    );
+    firstInvalid?.focus();
   }
 
   /** Clears a still running confirmation timer when the component is destroyed. */
@@ -208,7 +256,7 @@ export class SurveyForm implements OnDestroy {
     return new FormGroup({
       question: new FormControl('', [trimmedRequired, Validators.maxLength(MAX_QUESTION_LENGTH)]),
       multipleChoice: new FormControl(false),
-      answers: new FormArray([createAnswerControl(), createAnswerControl()]),
+      answers: new FormArray([createAnswerControl(), createAnswerControl()], minAnswersValidator),
     });
   }
 
