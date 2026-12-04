@@ -17,7 +17,7 @@
         @for (survey of displayedSurveys(); track survey.id) {
         <app-card class="survey_card" [routerLink]="['/showSingleSurvey', survey.id]">
             <div>
-                <p class="survey_card_category"> {{ survey.category | andToCharPipe | capitalize }} </p>
+                <p class="survey_card_category"> {{ survey.category | categoryLabel }} </p>
                 <h5 class="survey_card_title"> {{ survey.name | truncate: 30 }} </h5>
             </div>
             @if (isSurveyAvailabel(survey.date)) {

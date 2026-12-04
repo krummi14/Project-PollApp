@@ -1,3 +1,5 @@
+@use '../../../../../styles/base/mixins';
+
 .general_overview {
     display: flex;
     flex-direction: column;
@@ -26,8 +28,10 @@
     box-sizing: border-box;
     background-color: rgba(53, 39, 58, 1);
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-gutter: stable;
     padding-top: 8px;
+    @include mixins.survey-scrollbar;
 }
 
 .survey_list_message {
@@ -52,6 +56,12 @@
         font-weight: 700;
         font-size: 24px;
         color: rgba(255, 255, 255, 1);
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
     }
 
     &_ends_in {

@@ -7,8 +7,8 @@
             <button type="button" routerLink="/">X</button>
         </div>
         <div class="content_header">
-            <p>Ends on {{ selectedSurvey.date }}</p>
-            <p>{{ selectedSurvey.category | andToCharPipe }}</p>
+            <p>Ends on {{ selectedSurvey.date | date: 'yyyy-MM-dd' : 'UTC' }}</p>
+            <p>{{ selectedSurvey.category | categoryLabel }}</p>
         </div>
 
         <h3>{{ selectedSurvey.name }}</h3>

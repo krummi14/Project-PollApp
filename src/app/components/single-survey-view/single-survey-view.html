@@ -3,8 +3,8 @@
 
         <header class="survey_editor_header">
             <a routerLink="/" aria-label="Back to home">
-                <img src="assets/img/poll_speaking_bubble_black.png" alt="Poll App Dark Logo" width="120px"
-                    height="44px">
+                <img src="assets/img/poll_speaking_bubble_black.svg" alt="Poll App Dark Logo" width="120px"
+                    height="48px">
             </a>
             <app-button (click)="dialog.openCreateSurveyDialog()">
                 Create survey
@@ -16,16 +16,22 @@
             <div class="survey_results_panel">
                 <button type="button" class="survey_toggeled_results" [attr.aria-expanded]="surveyResultsAreVisible()"
                     aria-controls="survey-results" (click)="toggleSurveyResultCondition()">
-                    {{ surveyResultsAreVisible() ? 'close results' : 'show results' }}
-                    <img class="survey_results_toggle_icon"
-                        [class.survey_results_toggle_icon--rotated]="surveyResultsAreVisible()"
-                        src="assets/icons/arrow_drop_down_mobile.svg" alt="">
-                    <img class="survey_results_toggle_icon survey_results_toggle_icon--hover"
-                        [class.survey_results_toggle_icon--rotated]="surveyResultsAreVisible()"
-                        src="assets/icons/arrow_drop_up_mobile.svg" alt="">
+                    {{ surveyResultsAreVisible() ? 'close results' : 'see results' }}
+                    <span class="survey_results_toggle_icons">
+                        <img class="survey_results_toggle_icon"
+                            [class.survey_results_toggle_icon--rotated]="surveyResultsAreVisible()"
+                            src="assets/icons/arrow_drop_down_mobile.svg" alt="">
+                        <img class="survey_results_toggle_icon_hover"
+                            [src]="surveyResultsAreVisible() ? 'assets/icons/arrow_drop_up.svg' : 'assets/icons/arrow_drop_down.svg'"
+                            alt="">
+                    </span>
                 </button>
-                <app-results id="survey-results" [votePreview]="votePreview()"
-                    [class.survey_results--hidden]="!surveyResultsAreVisible()"></app-results>
+                <div id="survey-results" class="survey_results_collapse"
+                    [class.survey_results_collapse--collapsed]="!surveyResultsAreVisible()">
+                    <div class="survey_results_collapse_inner">
+                        <app-results [votePreview]="votePreview()"></app-results>
+                    </div>
+                </div>
             </div>
         </section>
     </section>

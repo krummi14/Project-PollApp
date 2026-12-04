@@ -70,7 +70,6 @@ input:not([type='checkbox']) {
     input {
         appearance: none;
         -webkit-appearance: none;
-        /* Fixed square: overrides the general `flex: 1` and `padding` of text inputs. */
         flex: 0 0 15px;
         width: 15px;
         height: 15px;
@@ -81,7 +80,6 @@ input:not([type='checkbox']) {
         border: 1.5px solid #fff;
         border-radius: 3px;
         background-color: rgba(67, 51, 73, 1);
-        /* Loaded upfront with zero size, so checking shows the check mark without delay. */
         background-image: url(../../../../../public/assets/icons/check_multi.svg);
         background-position: center;
         background-repeat: no-repeat;

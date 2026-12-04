@@ -1,6 +1,6 @@
 
 import { Component, inject, computed, OnInit, signal } from '@angular/core';
-import { DropdownMenu } from '../dropdown-menu/dropdown-menu';
+import { DropdownMenu } from '../../../shared/dropdown-menu/dropdown-menu';
 import { Card } from './card/card';
 import { SupabaseService } from '../../../shared/services/supabase';
 import { surveyEndsIn, isSurveyAvailable } from '../../../shared/utils/ends-in-days';
@@ -8,13 +8,12 @@ import { RouterLink } from '@angular/router';
 import { SelectorButton } from './selector-button/selector-button';
 import { DatePipe } from '@angular/common';
 import { TruncatePipe } from '../../../shared/pipes/truncate-pipe';
-import { CapitalizePipe } from '../../../shared/pipes/capitalize-pipe';
-import { AndToCharPipePipe } from '../../../shared/pipes/and-to-char-pipe-pipe';
+import { CategoryLabelPipe } from '../../../shared/pipes/category-label-pipe';
 
 /** Overview of all surveys with filters for category and status (active/past). */
 @Component({
   selector: 'app-overview',
-  imports: [DropdownMenu, Card, RouterLink, SelectorButton, DatePipe, TruncatePipe, CapitalizePipe, AndToCharPipePipe],
+  imports: [DropdownMenu, Card, RouterLink, SelectorButton, DatePipe, TruncatePipe, CategoryLabelPipe],
   templateUrl: './overview.html',
   styleUrl: './overview.scss',
 })

@@ -109,14 +109,6 @@ textarea::placeholder {
     text-overflow: ellipsis;
 }
 
-.choose_category option {
-    font-family: 'Mulish', sans-serif;
-    font-weight: 500;
-    font-size: 16px;
-    background-color: white;
-    color: black;
-}
-
 .publish_button {
     position: relative;
     display: flex;
@@ -178,6 +170,7 @@ textarea::placeholder {
     align-items: center;
     justify-content: center;
     width: 100%;
+    margin-top: 8px;
 }
 
 .date_and_category {
@@ -191,57 +184,6 @@ textarea::placeholder {
         flex: 1;
         min-width: 0;
     }
-
-    & select {
-        appearance: none;
-        -webkit-appearance: none;
-        font-family: 'Mulish', sans-serif;
-        font-weight: 700;
-        font-size: 18px;
-        color: rgba(255, 255, 255, 1);
-        background-color: rgba(67, 51, 73, 1);
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        box-sizing: border-box;
-        max-width: 100%;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        transition: background-color 150ms ease;
-        margin-top: 8px;
-        padding: 4px 6px;
-    }
-
-    & select.required_select {
-        color: red;
-    }
-
-    & select:hover,
-    select:focus-visible {
-        background-color: #5b4e60;
-        outline: none;
-    }
-}
-
-.category_arrow {
-    position: absolute;
-    top: 60%;
-    right: 8px;
-    width: 0;
-    height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 8px solid rgba(255, 255, 255, 1);
-    border-radius: 3px;
-    transform: translateY(-50%);
-    pointer-events: none;
-    transition: border-top-color 150ms ease;
-}
-
-.category_dropdown:hover .category_arrow,
-.category_dropdown:focus-within .category_arrow {
-    border-top-color: #ffc77f;
 }
 
 .add_question {
@@ -288,6 +230,11 @@ textarea::placeholder {
 
 @media (max-width: 650px) {
     .publish_button {
+        justify-content: center;
+    }
+
+    .add_another_question {
+        display: flex;
         justify-content: center;
     }
 

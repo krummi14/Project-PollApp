@@ -1,0 +1,19 @@
+<div class="dropdown-menu" (focusout)="onFocusOut($event)">
+    <button type="button" class="sort_by_categories" [class.is-open]="isOpen()" [class.was-selected]="selectedCategory()"
+        [class.is-invalid]="invalid()" [disabled]="disabled()" aria-haspopup="listbox" [attr.aria-controls]="listboxId"
+        [attr.aria-expanded]="isOpen()" [attr.aria-invalid]="invalid()" (click)="toggleMenu()"
+        (keydown)="onTriggerKeyDown($event)">
+        {{ selectedCategoryLabel() }}
+    </button>
+
+    @if (isOpen()) {
+    <ul [id]="listboxId" class="category_options" role="listbox" [attr.aria-label]="ariaLabel()">
+        @for (category of categories(); track category.value; let index = $index) {
+        <li #categoryOption role="option" tabindex="-1" [attr.aria-selected]="selectedCategory() == category.value"
+            (click)="selectCategory(category)" (keydown)="onOptionKeyDown($event, index)">
+            {{ category.label }}
+        </li>
+        }
+    </ul>
+    }
+</div>

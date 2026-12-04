@@ -14,10 +14,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('does not show the create survey dialog by default', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, pollapp');
+    expect(compiled.querySelector('.create_new_survey_overlay')).toBeNull();
+    expect(document.body.classList.contains('dialog_open')).toBe(false);
   });
 });

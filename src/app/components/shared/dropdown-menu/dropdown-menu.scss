@@ -8,7 +8,7 @@
 
 .sort_by_categories {
     background-color: transparent;
-    background: url('../../../../../../public/assets/icons/arrow_drop.svg') no-repeat right center / 15px;
+    background: url('../../../../../public/assets/icons/arrow_drop.svg') no-repeat right center / 15px;
     border: none;
     color: rgba(255, 255, 255, 1);
     font-size: 18px;
@@ -18,14 +18,25 @@
     padding: 0 24px 0 0;
 }
 
-.sort_by_categories.is-open {
-    background-image: url('../../../../../../public/assets/icons/arrow_drop_up.svg');
+.sort_by_categories:hover:not(:disabled),
+.sort_by_categories.was-selected {
+    background-image: url('../../../../../public/assets/icons/arrow_drop_down.svg');
     background-size: 15px 15px;
 }
 
-.sort_by_categories.was-selected {
-    background-image: url('../../../../../../public/assets/icons/arrow_drop_down.svg');
+.sort_by_categories.is-open,
+.sort_by_categories.is-open:hover {
+    background-image: url('../../../../../public/assets/icons/arrow_drop_up.svg');
     background-size: 15px 15px;
+}
+
+.sort_by_categories.is-invalid {
+    color: red;
+}
+
+.sort_by_categories:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .category_options {
@@ -62,7 +73,7 @@
 }
 
 @media (max-width: 450px) {
-    .category-options {
+    .category_options {
         right: auto;
         left: 50%;
         transform: translateX(-50%);

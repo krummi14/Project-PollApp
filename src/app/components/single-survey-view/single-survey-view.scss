@@ -6,24 +6,41 @@
 .survey_main {
     display: flex;
     justify-content: center;
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding: 40px 112px 32px 112px;
 }
 
 .survey_editor {
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-    min-height: 100dvh;
-    width: min(1200px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    row-gap: 40px;
+    width: min(100%, 1440px);
     box-sizing: border-box;
-    padding: 42px 111px 32px 111px;
 
     &_header {
-        display: flex;
-        justify-content: space-between;
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: center;
+
+        >app-button {
+            grid-column: 2;
+        }
     }
 }
 
+app-button ::ng-deep button {
+    transition: gap 0.2s ease, margin-left 0.2s ease;
+}
+
+app-button:hover ::ng-deep button:not(:disabled) {
+    margin-left: -36px;
+}
+
 .content_and_results {
+    grid-column: 1;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -48,10 +65,16 @@
     width: 100%;
 }
 
+@media (max-width: 1270px) {
+    .survey_main {
+        padding: 48px 16px 32px 16px;
+    }
+}
+
 @media (max-width: 1200px) {
     .content_and_results {
         flex-direction: column;
-        align-items: center;
+        align-items: flex-start;
     }
 
     app-content,
@@ -80,42 +103,89 @@
         gap: 8px;
         border: 0;
         border-radius: 10px;
-        background-color: rgba(243, 239, 245, 1);
+        background-color: rgba(255, 255, 255, 1);
         color: black;
         cursor: pointer;
         font-family: Mulish, sans-serif;
         font-size: 18px;
         font-weight: 700;
-        padding: 12px 16px;
+        padding: 4px 6px;
+    }
+
+    .survey_toggeled_results {
+        transition: background-color 150ms ease;
+
+        &:hover {
+            background-color: rgba(243, 239, 245, 1);
+        }
     }
 
     .survey_results_toggle_icon {
-        width: 24px;
-        height: 24px;
-        rotate: 180deg;
+        width: 16px;
+        height: 16px;
+        transition: transform 200ms ease;
 
         &--rotated {
             transform: rotate(180deg);
         }
+    }
 
-        &--hover {
-            display: none;
+    .survey_results_toggle_icons {
+        position: relative;
+        display: block;
+        width: 24px;
+        height: 24px;
+    }
+
+    .survey_results_toggle_icon_hover {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 16px;
+        height: 16px;
+        opacity: 0;
+        transition: opacity 150ms ease;
+    }
+
+    .survey_toggeled_results:hover {
+        .survey_results_toggle_icon {
+            opacity: 0;
+        }
+
+        .survey_results_toggle_icon_hover {
+            opacity: 1;
         }
     }
 
-    .survey_results_toggle:hover .survey_results_toggle_icon:not(.survey_results_toggle_icon--hover) {
-        display: none;
+    .survey_results_collapse {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 300ms ease, visibility 0s linear 0s;
+
+        &_inner {
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        &--collapsed {
+            grid-template-rows: 0fr;
+            visibility: hidden;
+            transition: grid-template-rows 300ms ease, visibility 0s linear 300ms;
+        }
     }
 
-    .survey_results_toggle:hover .survey_results_toggle_icon--hover {
-        display: block;
+    .survey_main {
+        padding-bottom: 0;
     }
+}
 
-    app-results.survey_results--hidden {
-        display: none;
-    }
+@media (prefers-reduced-motion: reduce) {
 
-    .survey_editor {
-        padding: 42px 16px 0px 16px;
+    .survey_toggeled_results,
+    .survey_results_toggle_icon,
+    .survey_results_toggle_icon_hover,
+    .survey_results_collapse,
+    .survey_results_collapse--collapsed {
+        transition: none;
     }
 }

@@ -15,7 +15,7 @@ import { DeleteButton } from '../../shared/delete-button/delete-button';
 import { SecondButton } from '../../shared/second-button/second-button';
 import { SupabaseService } from '../../shared/services/supabase';
 import { Surveytemplate } from '../../shared/templates/surveytemplate';
-import { SURVEY_CATEGORIES } from '../../shared/utils/survey-categories';
+import { DropdownMenu } from '../../shared/dropdown-menu/dropdown-menu';
 import { Router } from '@angular/router';
 import { Dialog } from '../../shared/services/dialog';
 import {
@@ -73,14 +73,12 @@ function notInPastValidator(minimumDate: string): ValidatorFn {
  */
 @Component({
   selector: 'app-survey-form',
-  imports: [Button, AddNewQuestion, ReactiveFormsModule, DeleteButton, SecondButton],
+  imports: [Button, AddNewQuestion, ReactiveFormsModule, DeleteButton, SecondButton, DropdownMenu],
   templateUrl: './survey-form.html',
   styleUrl: './survey-form.scss',
 })
 
 export class SurveyForm implements OnDestroy {
-  /** Available survey categories for selection. */
-  readonly categories = SURVEY_CATEGORIES;
   /** Whether the "Survey published" confirmation is visible. */
   readonly publishedConfirmationIsVisible = signal(false);
   /** Whether the survey is currently being published; prevents duplicate submissions. */
@@ -171,7 +169,6 @@ export class SurveyForm implements OnDestroy {
       console.error('Error while publishing survey:', error);
       this.publishError.set('The survey could not be published. Please try again.');
     } finally {
-      // Stay locked after success until the dialog closes; unlock on failure so the user can retry.
       if (!this.publishedConfirmationIsVisible()) {
         this.isPublishing.set(false);
       }

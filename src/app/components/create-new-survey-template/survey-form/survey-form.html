@@ -41,21 +41,11 @@
                         </p>
                     </div>
                     <div class="category_dropdown">
-                        <select class="choose_category" name="choose category" id="chooseCategory"
-                            formControlName="category" required
-                            [class.required_select]="surveyForm.controls.category.invalid && surveyForm.controls.category.touched"
-                            [attr.aria-invalid]="surveyForm.controls.category.invalid && surveyForm.controls.category.touched">
-                            <option value="" hidden selected>
-                                {{ surveyForm.controls.category.invalid && surveyForm.controls.category.touched ? 'This field is required.' : 'Choose category' }}
-                            </option>
-                            @for (category of categories; track category.value) {
-                            <option [value]="category.value">{{ category.label }}</option>
-                            }
-                        </select>
-                        <span class="category_arrow"></span>
-
+                        <app-dropdown-menu formControlName="category" ariaLabel="Choose category"
+                            [showAllOption]="false"
+                            [invalid]="surveyForm.controls.category.invalid && surveyForm.controls.category.touched"
+                            [placeholder]="surveyForm.controls.category.invalid && surveyForm.controls.category.touched ? 'This field is required.' : 'Choose category'" />
                     </div>
-
                 </div>
             </section>
 

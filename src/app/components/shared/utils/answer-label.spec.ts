@@ -1,16 +1,9 @@
-import { TestBed } from '@angular/core/testing';
+import { getAnswerLabel } from './answer-label';
 
-import { AnswerLabel } from './answer-label';
-
-describe('AnswerLabel', () => {
-  let service: AnswerLabel;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(AnswerLabel);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+describe('getAnswerLabel', () => {
+  it('converts an index into an uppercase letter', () => {
+    expect(getAnswerLabel(0)).toBe('A');
+    expect(getAnswerLabel(1)).toBe('B');
+    expect(getAnswerLabel(25)).toBe('Z');
   });
 });

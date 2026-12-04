@@ -1,3 +1,5 @@
+@use 'base/mixins';
+
 .create_new_survey_overlay {
   position: fixed;
   display: flex;
@@ -6,9 +8,11 @@
   z-index: 1300;
   inset: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   box-sizing: border-box;
   padding: 72px 160px;
   background-color: rgba(0, 0, 0, 0.509);
+  @include mixins.survey-scrollbar;
 }
 
 @media (max-width: 1350px) {

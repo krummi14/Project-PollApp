@@ -4,7 +4,7 @@
         @for (survey of surveysEndingSoon(); track $index) {
         <app-ending-survey [routerLink]="['/showSingleSurvey', survey.id]">
             <div class="survey_card">
-                <p class="survey_card_header">{{ survey.category | andToCharPipe | capitalize }}</p>
+                <p class="survey_card_header">{{ survey.category | categoryLabel }}</p>
                 <h4>{{ survey.name | truncate: 30 }}</h4>
             </div>
             <p class="survey_card_footer">Ends in {{ surveyEndsIn(survey.date) }} days</p>

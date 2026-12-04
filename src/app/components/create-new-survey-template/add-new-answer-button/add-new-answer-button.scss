@@ -1,6 +1,7 @@
 .add_answer_button {
     display: flex;
     flex-direction: column;
+    gap: 4px;
     background-color: transparent;
     color: white;
     padding: 10px 20px;
@@ -12,19 +13,19 @@
         align-items: center;
         justify-content: center;
         font-size: 16px;
-        font-weight: bold;
+        font-weight: 700;
 
         & img {
             margin-left: 10px;
-            width: 24px;
-            height: 24px;
+            width: 16px;
+            height: 16px;
         }
     }
 }
 
 .underline {
     width: 100%;
-    height: 2px;
+    height: 1px;
     background-color: white;
     margin-top: 2px;
 }

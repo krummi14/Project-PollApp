@@ -26,7 +26,6 @@ body.single_survey_page {
     background-color: rgba(255, 255, 255, 1);
 }
 
-/* Red placeholder text for required fields that were left empty. */
 .required_input::placeholder {
     color: red;
     font-size: 16px;

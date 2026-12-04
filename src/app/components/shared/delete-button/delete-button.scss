@@ -1,4 +1,3 @@
-/* Block-level flex box so the icon aligns exactly without inline baseline gaps. */
 :host {
     display: inline-flex;
     flex-shrink: 0;
@@ -16,11 +15,6 @@
     cursor: pointer;
 }
 
-/*
- * Both icon variants are rendered on top of each other from the start, so the
- * browser loads both images immediately. On hover only the opacity is switched,
- * which prevents the icon from briefly disappearing while the hover image loads.
- */
 .rubbish_icon::before,
 .rubbish_icon::after {
     content: "";

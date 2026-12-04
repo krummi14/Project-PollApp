@@ -1,16 +1,12 @@
-import { TestBed } from '@angular/core/testing';
+import { SURVEY_CATEGORIES } from './survey-categories';
 
-import { SurveyCategories } from './survey-categories';
-
-describe('SurveyCategories', () => {
-  let service: SurveyCategories;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(SurveyCategories);
+describe('SURVEY_CATEGORIES', () => {
+  it('has unique values', () => {
+    const values = SURVEY_CATEGORIES.map((category) => category.value);
+    expect(new Set(values).size).toBe(values.length);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('contains the "All Surveys" filter option', () => {
+    expect(SURVEY_CATEGORIES.some((category) => category.value === 'allSurveys')).toBe(true);
   });
 });
